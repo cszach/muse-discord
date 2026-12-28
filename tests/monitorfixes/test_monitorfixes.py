@@ -443,5 +443,49 @@ class ReplyBudget(Base):
             self.assertEqual(got[0], parts[0])
 
 
+# ---------------------------------------------------------------------------
+# 5. Companion bots (engine.companion_bot_ids) do not close the window.
+# ---------------------------------------------------------------------------
+class CompanionBots(Base):
+    cfg = BASE + f"""engine:
+  companion_bot_ids: ["{OTHER_BOT}"]
+"""
+
+    def test_addressing_companion_alone_keeps_window_open(self):
+        m = self.m
+        self.assertEqual(m.COMPANION_BOT_IDS, {OTHER_BOT})
+        m.open_follow_up(self.st, CH, U1)
+        reply = gmsg(U1, "yes, that one", reply_to_author=OTHER_BOT)
+        self.assertEqual(self.stage(reply)[0], "follow_up")
+        self.st["pending"] = {}   # not a burst fragment of the reply
+        m.open_follow_up(self.st, CH, U1)
+        mention = gmsg(U1, "over here", mentions=(OTHER_BOT,))
+        self.assertEqual(self.stage(mention)[0], "follow_up")
+
+    def test_addressing_anyone_else_still_closes(self):
+        m = self.m
+        for msg in (gmsg(U1, "hi", reply_to_author=U2),
+                    gmsg(U1, "hi", mentions=(OTHER_BOT, U2)),
+                    gmsg(U1, "hi", reply_to_author=OTHER_BOT,
+                         mentions=(U2,))):
+            m.open_follow_up(self.st, CH, U1)
+            self.assertTrue(m.addresses_someone_else(msg))
+            self.assertIsNone(self.stage(msg)[0])
+
+    def test_companion_outside_window_summons_nothing(self):
+        reply = gmsg(U1, "yes, that one", reply_to_author=OTHER_BOT)
+        self.assertIsNone(self.stage(reply)[0])
+
+
+class NoCompanionBots(Base):
+    def test_default_is_empty_and_closes(self):
+        m = self.m
+        self.assertEqual(m.COMPANION_BOT_IDS, set())
+        m.open_follow_up(self.st, CH, U1)
+        reply = gmsg(U1, "yes, that one", reply_to_author=OTHER_BOT)
+        self.assertTrue(m.addresses_someone_else(reply))
+        self.assertIsNone(self.stage(reply)[0])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

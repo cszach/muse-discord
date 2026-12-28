@@ -148,4 +148,11 @@ all_servers:
 
 # Advanced engine settings (polling, timing, the reply size ceiling)
 # are listed in PROTOCOL.md under "Engine settings". Most installs
-# never need them.
+# never need them. One that some setups do use:
+#
+# engine:
+#   companion_bot_ids: []   # other bots in your setup, by user id:
+#                           # ["123456789012345678"]. Replying to one
+#                           # of them (or @mentioning it alone) does
+#                           # not close this bot's conversational
+#                           # follow-up window. Empty = none.
