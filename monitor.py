@@ -303,6 +303,14 @@ if _OLD_BEHAVIOR.get("max_bot_turns") is not None:
           "the worker ends bot conversations by judgment.", flush=True)
 # The conversational follow-up window (who.replies: conversational).
 FOLLOW_UP_WINDOW_SECS = 120
+# Companion bots (engine.companion_bot_ids): other bots that belong to
+# the same setup — for example a second bot the same owner runs.
+# Addressing one of them alone (a Discord reply to it, or an @mention
+# of it alone) does not close an open follow-up window; within the
+# window it counts as addressing this bot. The window length is
+# unchanged, and addressing a companion bot outside an open window
+# summons nothing. Empty (the default) = no companion bots.
+COMPANION_BOT_IDS = set(_S0.companion_bot_ids())
 # Test-only (the e2e harness's driver bots stand in for people): these
 # author ids count as human everywhere the monitor checks author.bot
 # (see is_bot_author). Absent or empty = no effect.
@@ -1778,12 +1786,15 @@ def open_follow_up(state, channel_id, user_id):
 
 def addresses_someone_else(msg):
     """A Discord reply to someone else's message, or an @mention of
-    another user or a role (the bot's own mention is direct address)."""
+    another user or a role (the bot's own mention is direct address;
+    addressing a companion bot alone is not someone else — see
+    COMPANION_BOT_IDS)."""
     if msg.get("message_reference"):
         rm = msg.get("referenced_message") or {}
-        if _who(rm).get("id") != BOT_ID:
+        if _who(rm).get("id") not in ({BOT_ID} | COMPANION_BOT_IDS):
             return True
-    if any((m or {}).get("id") != BOT_ID for m in msg.get("mentions") or []):
+    if any((m or {}).get("id") not in ({BOT_ID} | COMPANION_BOT_IDS)
+           for m in msg.get("mentions") or []):
         return True
     return bool(msg.get("mention_roles") or msg.get("mention_everyone"))
 

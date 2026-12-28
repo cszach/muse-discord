@@ -58,6 +58,7 @@ CHANNEL_SHORT = {"replies": "who.replies", "notes": "style.notes"}
 ENGINE_KEYS = {
     "rest_poll_seconds": None, "discovery_refresh_minutes": None,
     "coalesce_seconds": None, "max_reply_chars": None, "guild_ids": None,
+    "companion_bot_ids": None,
     "sweep": {"every_cycles", "grace_seconds", "max_age_hours",
               "max_recoveries"},
     "backoff": {"initial_seconds", "max_seconds"},
@@ -1213,6 +1214,10 @@ class Settings:
     def guild_ids(self):
         return [str(g) for g in self.engine.get("guild_ids") or []]
 
+    def companion_bot_ids(self):
+        return [str(b) for b in
+                self.engine.get("companion_bot_ids") or []]
+
     # -- layers ------------------------------------------------------------
     def layer(self, path, key):
         """(set?, value, source) for one layer path (see chain())."""
@@ -1877,6 +1882,17 @@ def _parse_new(p, data, aliases, st):
             gids = eng.get("guild_ids")
             if gids is not None and not isinstance(gids, list):
                 p.err("engine.guild_ids", "expected a list of server ids")
+            cbids = eng.get("companion_bot_ids")
+            if cbids is not None:
+                if not isinstance(cbids, list):
+                    p.err("engine.companion_bot_ids",
+                          "expected a list of bot user ids")
+                else:
+                    for b in cbids:
+                        if _id_str(b) is None:
+                            p.err("engine.companion_bot_ids",
+                                  f"{_show(b)}: expected a Discord "
+                                  f"user id (digits)")
             st.engine = eng
 
 

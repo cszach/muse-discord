@@ -108,6 +108,10 @@ class Validation(unittest.TestCase):
             ("everywhere:\n  plugins:\n    nope: {enabled: on}\n", "nope"),
             ("colour: blue\n", "colour"),
             ("engine:\n  poll_secs: 3\n", "poll_secs"),
+            ("engine:\n  companion_bot_ids: [alice]\n",
+             "companion_bot_ids"),
+            ("engine:\n  companion_bot_ids: \"1234\"\n",
+             "companion_bot_ids"),
         ]
         for text, key in cases:
             with self.subTest(key):

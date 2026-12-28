@@ -1329,6 +1329,7 @@ and backoff); 0 is honoured where it means something.
 | `engine.coalesce_seconds` | `behavior.coalesce_seconds` | 5 | Longest wait to fold a burst into one item (0: none) |
 | `engine.max_reply_chars` | `behavior.max_reply_chars` | 1800 | Ceiling on one reply, 1-2000 (clamped) |
 | `engine.guild_ids` | `bot.guild_ids` | `[]` | Only these servers; empty: every server |
+| `engine.companion_bot_ids` | — | `[]` | Other bots in the same setup (bot user ids). Addressing one alone — a reply to it, or an @mention of it alone — does not close an open conversational follow-up window; within the window it counts as addressing this bot. Outside an open window it summons nothing. Empty: no companion bots |
 
 ### Old settings
 
